@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="robots" content="noindex">
+<title>K@P Service – Pannello appuntamenti</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1D2B3A; --ink-2:#3C4D5E; --muted:#66737F; --ground:#E8EDF1; --line:#CCD5DD; --busy:#EEF1F4;
+          --accent:#23614F; --accent-soft:#DCEBE4; --warn:#9A5B12; --warn-soft:#FBEBD3; --error:#A23B2A; --error-soft:#F8E4DF; --focus:#7FB3A3;
+          --serif:"Source Serif 4", Georgia, serif; --sans:"Source Sans 3", "Segoe UI", system-ui, Roboto, Arial, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--sans); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .testata { background: var(--ink); color: #fff; padding: 20px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .riga-testa { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; justify-content: space-between; }
+  .marchio { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
+  .marchio small { display: block; font-family: var(--sans); font-weight: 400; font-size: .88rem; color: #C3CED8; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 1.7rem; margin: 14px 0 0; }
+  .strumenti { display: flex; flex-wrap: wrap; gap: 8px; }
+  .strumenti a, .strumenti button { color: #fff; background: transparent; border: 1px solid #5A6B7C; border-radius: 8px; padding: 8px 14px; font: 600 .92rem var(--sans); text-decoration: none; cursor: pointer; }
+  main { max-width: 980px; margin: 22px auto 48px; padding: 0 12px; }
+  .gruppo { margin-bottom: 28px; }
+  .gruppo h2 { font-family: var(--serif); font-weight: 500; font-size: 1.3rem; margin: 0 0 10px; display: flex; gap: 10px; align-items: baseline; }
+  .conta { font: 600 .9rem var(--sans); color: var(--muted); }
+  .vuoto { color: var(--muted); background: #fff; border-radius: 10px; padding: 16px 20px; margin: 0; }
+  .voce { background: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 8px; display: grid; grid-template-columns: 150px 1fr auto; gap: 6px 20px; align-items: start; }
+  .voce.evidenza { border-left: 4px solid var(--warn); }
+  .quando strong { display: block; font-size: 1.35rem; font-family: var(--serif); font-weight: 600; line-height: 1.1; }
+  .quando span { font-size: .88rem; color: var(--muted); }
+  .chi h3 { margin: 0; font-size: 1.08rem; }
+  .chi p { margin: 2px 0 0; color: var(--ink-2); }
+  .chi .contatti a { color: var(--accent); margin-right: 14px; font-weight: 600; text-decoration: none; }
+  .chi .note { color: var(--muted); font-style: italic; white-space: pre-line; }
+  .badge { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 20px; font-size: .82rem; font-weight: 600; background: var(--busy); color: var(--ink-2); }
+  .badge.giallo { background: var(--warn-soft); color: var(--warn); }
+  .badge.verde { background: var(--accent-soft); color: var(--accent); }
+  .azioni { display: flex; flex-direction: column; gap: 6px; min-width: 130px; }
+  .azioni button { border-radius: 8px; padding: 9px 14px; font: 700 .95rem var(--sans); cursor: pointer; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; }
+  .azioni button.pericolo { background: #fff; color: var(--error); border-color: var(--error); }
+  .azioni button:disabled { opacity: .55; cursor: wait; }
+  .box-nota { grid-column: 1 / -1; background: var(--busy); border-radius: 8px; padding: 12px; }
+  .box-nota label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .box-nota textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; min-height: 70px; }
+  .box-nota .pulsanti { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .box-nota button { border-radius: 8px; padding: 8px 14px; font: 700 .92rem var(--sans); cursor: pointer; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); }
+  .box-nota button.conferma { background: var(--error); border-color: var(--error); color: #fff; }
+  .avviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: calc(100% - 24px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 10px; font-weight: 600; }
+  .avviso.errore { background: var(--error); }
+  .stato-pagina { background: #fff; border-radius: 10px; padding: 20px; }
+  @media (max-width: 680px) {
+    .voce { grid-template-columns: 1fr; }
+    .quando strong { display: inline; margin-right: 8px; }
+    .azioni { flex-direction: row; flex-wrap: wrap; }
+    .azioni button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="testata">
+  <div class="wrap riga-testa">
+    <div><div class="marchio" id="marchio">K@P Service<small>Gestione Immobili e Condomini</small></div><h1>Appuntamenti</h1></div>
+    <div class="strumenti">
+      <button type="button" id="aggiorna">Aggiorna</button>
+      <a id="link-foglio" href="#" target="_blank" rel="noopener" hidden>Apri il foglio</a>
+      <a id="link-modulo" href="#" target="_blank" rel="noopener" hidden>Modulo pubblico</a>
+    </div>
+  </div>
+</header>
+<main id="contenuto"><p class="stato-pagina">Caricamento…</p></main>
+<div class="avviso" id="avviso" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const testoErrore = e => (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s*/i, "");
+  const ETICHETTE = { approva: "Approva", rifiuta: "Rifiuta", confermaStudio: "Conferma", disdici: "Disdici" };
+  const CON_NOTA = {
+    rifiuta: { etichetta: "Messaggio per il richiedente (facoltativo)", bottone: "Rifiuta la richiesta" },
+    disdici: { etichetta: "Messaggio per il richiedente (facoltativo)", bottone: "Disdici l'appuntamento" }
+  };
+  const GRUPPI = [
+    ["approvare", "Da approvare", "Nessuna richiesta in attesa di approvazione."],
+    ["confermare", "Da confermare", "Nessun appuntamento in attesa della sua conferma definitiva."],
+    ["programma", "In programma", "Nessun appuntamento in programma."]
+  ];
+  let K = null, timerAvviso = null;
+
+  function avviso(testo, errore) {
+    const el = $("avviso");
+    el.textContent = testo; el.className = "avviso" + (errore ? " errore" : ""); el.hidden = false;
+    clearTimeout(timerAvviso); timerAvviso = setTimeout(() => el.hidden = true, 5000);
+  }
+
+  K = new URLSearchParams(location.search).get("k");
+  if (!K) {
+    $("contenuto").innerHTML = "<p class='stato-pagina'>Apra il pannello dal link ricevuto per email.</p>";
+    return;
+  }
+  carica();
+  $("aggiorna").addEventListener("click", carica);
+
+  function carica() {
+    KAP.chiama("adminElenco", K)
+      .then(disegna)
+      .catch(e => $("contenuto").innerHTML = "<p class='stato-pagina'>" + esc(testoErrore(e)) + "</p>");
+  }
+
+  function classeBadge(stato) {
+    if (/Da approvare|Nessuna risposta|In attesa/.test(stato)) return "giallo";
+    if (/^Confermato/.test(stato)) return "verde";
+    return "";
+  }
+
+  function disegna(d) {
+    $("marchio").innerHTML = esc(d.studio.nome) + "<small>" + esc(d.studio.sottotitolo) + "</small>";
+    if (d.linkFoglio) { $("link-foglio").href = d.linkFoglio; $("link-foglio").hidden = false; }
+    if (d.linkModulo) { $("link-modulo").href = d.linkModulo; $("link-modulo").hidden = false; }
+    const main = $("contenuto");
+    main.innerHTML = "";
+    GRUPPI.forEach(([chiave, titolo, vuoto]) => {
+      const righe = d.righe.filter(r => r.gruppo === chiave);
+      const sez = document.createElement("section");
+      sez.className = "gruppo";
+      sez.innerHTML = "<h2>" + esc(titolo) + " <span class='conta'>" + righe.length + "</span></h2>";
+      if (!righe.length) sez.insertAdjacentHTML("beforeend", "<p class='vuoto'>" + esc(vuoto) + "</p>");
+      righe.forEach(r => sez.appendChild(voce(r, chiave !== "programma")));
+      main.appendChild(sez);
+    });
+  }
+
+  function voce(r, evidenza) {
+    const art = document.createElement("article");
+    art.className = "voce" + (evidenza ? " evidenza" : "");
+    art.innerHTML =
+      "<div class='quando'><strong>" + esc(r.ora) + "</strong><span>" + esc(r.giorno) + "</span></div>" +
+      "<div class='chi'><h3>" + esc(r.cognome + " " + r.nome) + "</h3>" +
+      "<p>" + esc(r.condominio) + "</p><p>" + esc(r.motivo) + "</p>" +
+      "<p class='contatti'><a href='tel:" + esc(r.telefono.replace(/[^\d+]/g, "")) + "'>" + esc(r.telefono) + "</a>" +
+      "<a href='mailto:" + esc(r.email) + "'>" + esc(r.email) + "</a></p>" +
+      (r.note ? "<p class='note'>" + esc(r.note) + "</p>" : "") +
+      "<span class='badge " + classeBadge(r.stato) + "'>" + esc(r.stato) + "</span></div>" +
+      "<div class='azioni'></div>";
+    const az = art.querySelector(".azioni");
+    r.azioni.forEach(a => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = ETICHETTE[a] || a;
+      if (CON_NOTA[a]) { b.className = "pericolo"; b.addEventListener("click", () => apriNota(art, r, a)); }
+      else b.addEventListener("click", () => esegui(art, r.id, a, ""));
+      az.appendChild(b);
+    });
+    return art;
+  }
+
+  function apriNota(art, r, a) {
+    const vecchio = art.querySelector(".box-nota");
+    if (vecchio) vecchio.remove();
+    const box = document.createElement("div");
+    box.className = "box-nota";
+    const idCampo = "nota-" + r.id;
+    box.innerHTML = "<label for='" + esc(idCampo) + "'>" + esc(CON_NOTA[a].etichetta) + "</label>" +
+      "<textarea id='" + esc(idCampo) + "' maxlength='500'></textarea>" +
+      "<div class='pulsanti'><button type='button' class='conferma'>" + esc(CON_NOTA[a].bottone) + "</button>" +
+      "<button type='button' class='chiudi'>Lascia com'è</button></div>";
+    box.querySelector(".conferma").addEventListener("click", () => esegui(art, r.id, a, box.querySelector("textarea").value));
+    box.querySelector(".chiudi").addEventListener("click", () => box.remove());
+    art.appendChild(box);
+    box.querySelector("textarea").focus();
+  }
+
+  function esegui(art, id, a, nota) {
+    art.querySelectorAll("button").forEach(b => b.disabled = true);
+    KAP.chiama("adminAzione", K, id, a, nota)
+      .then(r => { avviso(r.titolo + ". " + r.messaggio); carica(); })
+      .catch(e => { avviso(testoErrore(e), true); carica(); });
+  }
+})();
+</script>
+</body>
+</html>
